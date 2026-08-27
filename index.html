@@ -23,7 +23,7 @@
             margin: 0;
             padding: 0;
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            user-select: none; /* Empêche la sélection de texte */
+            user-select: none;
             -webkit-user-select: none;
         }
 
@@ -153,7 +153,7 @@
             transform: translateY(-1px);
         }
 
-        /* Test Screen & Centered Typewriter Window */
+        /* Test Screen */
         #test-screen {
             display: none;
             flex-direction: column;
@@ -165,6 +165,8 @@
             justify-content: space-between;
             align-items: center;
             font-size: 1.1rem;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .stat-pill {
@@ -175,7 +177,7 @@
             font-weight: 600;
         }
 
-        /* Fenêtre de texte fixe avec effet carrousel centré */
+        /* Fenêtre de texte fixe, lettre active positionnée sur le côté droit */
         .target-container {
             background: var(--bg-color);
             border: 1px solid var(--border);
@@ -188,16 +190,15 @@
             align-items: center;
         }
 
-        /* Ligne de repère verticale subtile au centre exact */
+        /* Ligne de repère verticale pour la zone de frappe à droite */
         .target-container::after {
             content: '';
             position: absolute;
-            left: 50%;
+            right: 25%; /* Repère fixe à droite */
             top: 20px;
             bottom: 20px;
             width: 2px;
-            background: rgba(56, 189, 248, 0.15);
-            transform: translateX(-50%);
+            background: rgba(56, 189, 248, 0.2);
             pointer-events: none;
         }
 
@@ -208,7 +209,7 @@
             font-size: 1.8rem;
             font-family: monospace;
             transition: transform 0.08s ease-out;
-            left: 50%; /* Positionne le départ au centre */
+            left: 50px; /* Point de départ à gauche */
         }
 
         .target-track span {
@@ -236,7 +237,6 @@
             color: var(--text-muted);
         }
 
-        /* Input caché / invisible pour capter les touches clavier sans perturber le visuel */
         .input-hidden {
             position: absolute;
             opacity: 0;
@@ -247,15 +247,9 @@
             text-align: center;
             color: var(--text-muted);
             font-size: 0.95rem;
-            animation: pulse 1.5s infinite;
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
-        }
-
-        /* Overlay de Cooldown */
+        /* Overlay de Cooldown de départ */
         #cooldown-overlay {
             display: none;
             position: fixed;
@@ -330,9 +324,6 @@
             font-size: 1.1rem;
             margin-bottom: 15px;
             color: var(--text-color);
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
 
         .chart-container {
@@ -411,6 +402,7 @@
     </style>
 </head>
 <body>
+    <!-- OVERLAY DE COOLDOWN DE DEPART -->
     <div id="cooldown-overlay">
         <div id="cooldown-number">3</div>
         <span>Préparez vos doigts...</span>
@@ -422,6 +414,7 @@
             <div class="badge">API: api/list.txt</div>
         </header>
 
+        <!-- SETUP SCREEN -->
         <div id="setup-screen">
             <div class="form-group">
                 <label>Nombre de phrases pour le test :</label>
@@ -439,11 +432,12 @@
             </div>
 
             <div class="form-group">
-                <label for="cooldown-select">Compte à rebours (Cooldown) avant le départ :</label>
-                <select id="cooldown-select">
-                    <option value="0">Aucun (0s)</option>
-                    <option value="3" selected>3 secondes</option>
-                    <option value="5">5 secondes</option>
+                <label for="time-limit-select">Temps limite par phrase :</label>
+                <select id="time-limit-select">
+                    <option value="15">15 secondes</option>
+                    <option value="30" selected>30 secondes</option>
+                    <option value="60">60 secondes</option>
+                    <option value="0">Illimité</option>
                 </select>
             </div>
 
@@ -451,21 +445,25 @@
             <button id="start-btn" class="btn-primary" style="display: none;">Commencer le Test</button>
         </div>
 
+        <!-- TEST SCREEN -->
         <div id="test-screen">
             <div class="test-header">
                 <div class="stat-pill" id="progress-indicator">Phrase 1 / 5</div>
+                <div class="stat-pill" id="timer-indicator">⏱️ 30s</div>
                 <div class="stat-pill" id="live-wpm">0 WPM</div>
                 <div class="stat-pill" id="live-acc">100% Précision</div>
             </div>
 
+            <!-- Fenêtre de texte avec lettre active calée sur la droite -->
             <div class="target-container" id="target-container">
                 <div class="target-track" id="target-track"></div>
             </div>
 
-            <div class="typing-prompt-info">Cliquez sur la zone et commencez à taper... (Anti-triche actif)</div>
+            <div class="typing-prompt-info">Tapez la phrase affichée (Anti-triche actif)</div>
             <input type="text" id="input-hidden" class="input-hidden" autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
 
+        <!-- RESULTS SCREEN -->
         <div id="results-screen">
             <h2 style="color: var(--success); margin-bottom: 5px;">🎉 Test Terminé avec Succès !</h2>
             <p style="color: var(--text-muted); margin-bottom: 20px;">Analyse approfondie et graphiques de performance.</p>
@@ -485,6 +483,7 @@
                 </div>
             </div>
 
+            <!-- DIAGRAM SECTION -->
             <div class="diagram-section">
                 <h2>📊 Diagramme de Vitesse (WPM par phrase)</h2>
                 <div class="chart-container" id="chart-wpm"></div>
@@ -532,12 +531,15 @@
     <script>
         let allPhrases = [];
         let selectedCount = 5;
-        let cooldownTime = 3;
+        let timeLimitSetting = 30; // 30 secondes par défaut
         let currentPhrases = [];
         let currentIndex = 0;
         
         let startTime = 0;
         let phraseStartTime = 0;
+        let phraseTimerInterval = null;
+        let timeRemaining = 30;
+
         let totalErrors = 0;
         let totalCorrectChars = 0;
         let totalTypedChars = 0;
@@ -552,7 +554,8 @@
         const optionBtns = document.querySelectorAll('.option-btn');
         const customCountGroup = document.getElementById('custom-count-group');
         const customCountInput = document.getElementById('custom-count');
-        const cooldownSelect = document.getElementById('cooldown-select');
+        const timeLimitSelect = document.getElementById('time-limit-select');
+        
         const cooldownOverlay = document.getElementById('cooldown-overlay');
         const cooldownNumber = document.getElementById('cooldown-number');
 
@@ -560,10 +563,11 @@
         const targetContainer = document.getElementById('target-container');
         const inputHidden = document.getElementById('input-hidden');
         const progressIndicator = document.getElementById('progress-indicator');
+        const timerIndicator = document.getElementById('timer-indicator');
         const liveWpm = document.getElementById('live-wpm');
         const liveAcc = document.getElementById('live-acc');
 
-        // PROTECTION ANTI-TRICHE (Bloque clic droit, sélection, copier/coller, raccourcis clavier de triche)
+        // PROTECTION ANTI-TRICHE STRICTE
         document.addEventListener('contextmenu', e => e.preventDefault());
         document.addEventListener('copy', e => e.preventDefault());
         document.addEventListener('paste', e => e.preventDefault());
@@ -575,7 +579,6 @@
             }
         });
 
-        // Charger api/list.txt
         async function loadPhrases() {
             try {
                 const response = await fetch('api/list.txt');
@@ -595,7 +598,6 @@
 
         loadPhrases();
 
-        // Configuration
         optionBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 optionBtns.forEach(b => b.classList.remove('active'));
@@ -617,8 +619,8 @@
             updateStartButtonText();
         });
 
-        cooldownSelect.addEventListener('change', (e) => {
-            cooldownTime = parseInt(e.target.value);
+        timeLimitSelect.addEventListener('change', (e) => {
+            timeLimitSetting = parseInt(e.target.value);
         });
 
         function updateStartButtonText() {
@@ -640,16 +642,13 @@
             if (allPhrases.length === 0) return;
             setupScreen.style.display = 'none';
             
-            if (cooldownTime > 0) {
-                runCooldown(() => startTestSession());
-            } else {
-                startTestSession();
-            }
+            // Cooldown fixe de 3 secondes avant de commencer
+            runCooldown(() => startTestSession());
         });
 
         function runCooldown(callback) {
             cooldownOverlay.style.display = 'flex';
-            let currentCd = cooldownTime;
+            let currentCd = 3;
             cooldownNumber.textContent = currentCd;
 
             const timer = setInterval(() => {
@@ -682,16 +681,34 @@
             currentTypedString = "";
             inputHidden.value = "";
             phraseStartTime = Date.now();
+            
+            if (timeLimitSetting > 0) {
+                timeRemaining = timeLimitSetting;
+                timerIndicator.textContent = `⏱️ ${timeRemaining}s`;
+                timerIndicator.style.display = 'block';
+                
+                clearInterval(phraseTimerInterval);
+                phraseTimerInterval = setInterval(() => {
+                    timeRemaining--;
+                    timerIndicator.textContent = `⏱️ ${timeRemaining}s`;
+                    if (timeRemaining <= 0) {
+                        clearInterval(phraseTimerInterval);
+                        finalizePhrase(); // Temps écoulé, passage forcé
+                    }
+                }, 1000);
+            } else {
+                timerIndicator.style.display = 'none';
+            }
+
             renderTargetText();
             progressIndicator.textContent = `Phrase ${currentIndex + 1} / ${currentPhrases.length}`;
             inputHidden.focus();
         }
 
-        // Rendu et logique du centrage dynamique de la lettre active
+        // Calage de la lettre active à droite de la fenêtre
         function renderTargetText() {
             const target = currentPhrases[currentIndex];
             let html = '';
-            let activeSpanOffset = 0;
 
             for (let i = 0; i < target.length; i++) {
                 let className = "pending";
@@ -705,18 +722,17 @@
 
             targetTrack.innerHTML = html;
 
-            // Calcul du décalage pour garder la lettre courante exactement au milieu
+            // Fait défiler le texte pour que la lettre courante soit calée vers la droite (à 75% du conteneur)
             const currentSpan = targetTrack.querySelector(`span[data-index="${currentTypedString.length}"]`);
             if (currentSpan) {
-                // Centre le span actif par rapport au conteneur parent
-                const spanCenter = currentSpan.offsetLeft + (currentSpan.offsetWidth / 2);
-                const containerCenter = targetContainer.clientWidth / 2;
-                const offset = containerCenter - spanCenter;
+                const spanLeft = currentSpan.offsetLeft;
+                const containerWidth = targetContainer.clientWidth;
+                // Positionne la lettre active aux 3/4 de la largeur pour qu'elle soit bien à droite
+                const offset = (containerWidth * 0.75) - spanLeft;
                 targetTrack.style.transform = `translateX(${offset}px)`;
             }
         }
 
-        // Rediriger le focus n'importe où dans la fenêtre vers l'input caché anti-triche
         document.addEventListener('click', () => {
             if (testScreen.style.display === 'flex') {
                 inputHidden.focus();
@@ -727,7 +743,6 @@
             const typed = inputHidden.value;
             const target = currentPhrases[currentIndex];
 
-            // Empêcher d'écrire plus que la longueur de la phrase cible
             if (typed.length > target.length) {
                 inputHidden.value = currentTypedString;
                 return;
@@ -736,7 +751,6 @@
             currentTypedString = typed;
             renderTargetText();
 
-            // Calcul des stats en direct
             const timeElapsed = (Date.now() - phraseStartTime) / 1000 / 60;
             const wordsTyped = typed.trim().split(/\s+/).filter(Boolean).length;
             const liveWpmVal = timeElapsed > 0 ? Math.round(wordsTyped / timeElapsed) : 0;
@@ -751,32 +765,49 @@
             const accVal = typed.length > 0 ? Math.max(0, Math.round((correctCount / typed.length) * 100)) : 100;
             liveAcc.textContent = `${accVal}% Précision`;
 
-            // Fin de la phrase atteinte
             if (typed.length === target.length) {
-                const phraseTime = (Date.now() - phraseStartTime) / 1000;
-                const phraseWpm = phraseTime > 0 ? Math.round((target.length / 5) / (phraseTime / 60)) : 0;
-                
-                totalErrors += errorsInCurrent;
-                totalCorrectChars += correctCount;
-                totalTypedChars += typed.length;
-
-                phraseResults.push({
-                    wpm: phraseWpm,
-                    accuracy: accVal,
-                    time: phraseTime,
-                    errors: errorsInCurrent
-                });
-
-                currentIndex++;
-                setTimeout(() => {
-                    if (currentIndex < currentPhrases.length) {
-                        initPhrase();
-                    } else {
-                        showResults();
-                    }
-                }, 200); // Petite pause fluide entre les phrases
+                clearInterval(phraseTimerInterval);
+                finalizePhrase();
             }
         });
+
+        function finalizePhrase() {
+            clearInterval(phraseTimerInterval);
+            const target = currentPhrases[currentIndex];
+            const phraseTime = (Date.now() - phraseStartTime) / 1000;
+            const phraseWpm = phraseTime > 0 ? Math.round((target.length / 5) / (phraseTime / 60)) : 0;
+            
+            let correctCount = 0;
+            let errorsInCurrent = 0;
+            for(let i = 0; i < currentTypedString.length; i++) {
+                if(currentTypedString[i] === target[i]) correctCount++;
+                else errorsInCurrent++;
+            }
+            // Pénalité d'erreur si la phrase n'est pas finie à temps
+            const uncompletedErrors = target.length - currentTypedString.length;
+            const totalErrForPhrase = errorsInCurrent + uncompletedErrors;
+            const accVal = target.length > 0 ? Math.max(0, Math.round((correctCount / target.length) * 100)) : 0;
+
+            totalErrors += totalErrForPhrase;
+            totalCorrectChars += correctCount;
+            totalTypedChars += target.length;
+
+            phraseResults.push({
+                wpm: phraseWpm,
+                accuracy: accVal,
+                time: phraseTime,
+                errors: totalErrForPhrase
+            });
+
+            currentIndex++;
+            setTimeout(() => {
+                if (currentIndex < currentPhrases.length) {
+                    initPhrase();
+                } else {
+                    showResults();
+                }
+            }, 200);
+        }
 
         function showResults() {
             testScreen.style.display = 'none';
