@@ -63,15 +63,6 @@
             font-weight: 700;
         }
 
-        .badge {
-            background: rgba(56, 189, 248, 0.1);
-            color: var(--accent);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            border: 1px solid var(--accent-glow);
-        }
-
         /* Setup Screen */
         #setup-screen {
             display: flex;
@@ -464,7 +455,6 @@
     <div class="container">
         <header>
             <h1>⚡ SpeedKeys</h1>
-            <div class="badge" id="api-badge">Source: data/list.txt</div>
         </header>
 
         <!-- SETUP SCREEN -->
@@ -524,7 +514,7 @@
                 <div class="target-track" id="target-track"></div>
             </div>
 
-            <div class="typing-prompt-info">Tapez le texte affiché (Anti-triche actif)</div>
+            <div class="typing-prompt-info">Tapez le texte affiché</div>
             <input type="text" id="input-hidden" class="input-hidden" autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
 
@@ -621,7 +611,6 @@
         const customCountGroup = document.getElementById('custom-count-group');
         const customCountInput = document.getElementById('custom-count');
         const timeLimitSelect = document.getElementById('time-limit-select');
-        const apiBadge = document.getElementById('api-badge');
 
         const btnModeText = document.getElementById('btn-mode-text');
         const btnModeDev = document.getElementById('btn-mode-dev');
@@ -706,7 +695,6 @@
 
         async function loadData() {
             let targetFile = currentMode === 'text' ? 'data/list.txt' : `data/dev/${currentDevLang}.txt`;
-            apiBadge.textContent = `Source: ${targetFile}`;
             loadStatus.style.display = 'block';
             startBtn.style.display = 'none';
 
@@ -716,7 +704,6 @@
                 const text = await response.text();
                 
                 if (currentMode === 'dev') {
-                    // Sépare les blocs avec --- et remplace tous les sauts de ligne par un espace simple
                     allItems = text.split('---')
                                   .map(p => p.replace(/[\r\n]+/g, ' ').trim())
                                   .filter(p => p.length > 0);
@@ -841,7 +828,6 @@
             inputHidden.focus();
         }
 
-        // Centrage dynamique rigoureux et stable de la lettre courante sur le repère bleu
         function renderTargetText() {
             const target = currentPhrases[currentIndex];
             let html = '';
