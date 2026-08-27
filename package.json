@@ -1,0 +1,8 @@
+{
+  "name": "typing-test-vercel",
+  "version": "1.0.0",
+  "description": "Test de saisie rapide hébergé sur Vercel avec lecture de list.txt",
+  "scripts": {
+    "start": "npx serve"
+  }
+}
