@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SpeedKeys - Test de Saisie Professionnel</title>
+    <!-- Inclusion de html2pdf pour l'exportation en PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -16,6 +18,7 @@
             --error: #f87171;
             --warning: #facc15;
             --border: #334155;
+            --missed: #94a3b8; /* Couleur pour le temps manqué */
         }
 
         * {
@@ -110,7 +113,6 @@
             box-shadow: 0 0 10px var(--accent-glow);
         }
 
-        /* Dynamic Lang Buttons Container */
         .lang-grid {
             display: flex;
             flex-wrap: wrap;
@@ -198,6 +200,23 @@
             transform: translateY(-1px);
         }
 
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(56, 189, 248, 0.1);
+        }
+
         /* Test Screen */
         #test-screen {
             display: none;
@@ -222,7 +241,6 @@
             font-weight: 600;
         }
 
-        /* Fenêtre de texte fixe avec repère vertical centré */
         .target-container {
             background: var(--bg-color);
             border: 1px solid var(--border);
@@ -294,7 +312,6 @@
             font-size: 0.95rem;
         }
 
-        /* Overlay de Cooldown */
         #cooldown-overlay {
             display: none;
             position: fixed;
@@ -370,6 +387,38 @@
             margin-bottom: 15px;
             color: var(--text-color);
         }
+
+        /* Style pour l'affichage récapitulatif des phrases (#1, #2...) */
+        .phrases-review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .phrase-review-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            word-break: break-all;
+        }
+
+        .phrase-review-item .phrase-id {
+            color: var(--accent);
+            font-weight: bold;
+            margin-right: 10px;
+            font-family: sans-serif;
+        }
+
+        /* Styles des caractères du récapitulatif */
+        .rc-correct { color: var(--success); }
+        .rc-incorrect { color: var(--error); background: rgba(248, 113, 113, 0.2); border-radius: 2px; }
+        .rc-missed { color: var(--missed); background: rgba(148, 163, 184, 0.15); border-radius: 2px; }
 
         .chart-container {
             width: 100%;
@@ -452,7 +501,7 @@
         <span>Préparez vos doigts...</span>
     </div>
 
-    <div class="container">
+    <div class="container" id="pdf-content">
         <header>
             <h1>⚡ SpeedKeys</h1>
         </header>
@@ -538,6 +587,12 @@
                 </div>
             </div>
 
+            <!-- Section Récapitulative des phrases (#1, #2...) -->
+            <div class="diagram-section">
+                <h2>📝 Récapitulatif par phrase</h2>
+                <div class="phrases-review-list" id="phrases-review-list"></div>
+            </div>
+
             <div class="diagram-section">
                 <h2>📊 Diagramme de Vitesse (WPM par test)</h2>
                 <div class="chart-container" id="chart-wpm"></div>
@@ -578,7 +633,10 @@
                 </div>
             </div>
 
-            <button id="restart-btn" class="btn-primary">Recommencer un Test</button>
+            <div style="display: flex; gap: 10px;">
+                <button id="pdf-btn" class="btn-secondary" style="flex: 1;">📥 Sauvegarder en PDF</button>
+                <button id="restart-btn" class="btn-primary" style="flex: 1; margin-top: 0;">Recommencer un Test</button>
+            </div>
         </div>
     </div>
 
@@ -703,7 +761,6 @@
                 if (!response.ok) throw new Error(`Impossible de charger ${targetFile}`);
                 const text = await response.text();
                 
-                // Lecture ligne par ligne pour les deux modes (plus de séparateur ---)
                 allItems = text.split('\n').map(p => p.trim()).filter(p => p.length > 0);
                 
                 if (allItems.length === 0) throw new Error("Le fichier est vide.");
@@ -906,6 +963,8 @@
             totalTypedChars += target.length;
 
             phraseResults.push({
+                target: target,
+                typed: currentTypedString,
                 wpm: phraseWpm,
                 accuracy: accVal,
                 time: phraseTime,
@@ -949,8 +1008,40 @@
             document.getElementById('stat-consistency').textContent = `${consistency}%`;
             document.getElementById('stat-time-per-char').textContent = `${timePerChar} ms`;
 
+            renderPhrasesReview();
             renderWpmChart(wpms);
             renderAccChart(phraseResults.map(p => p.accuracy));
+        }
+
+        // Génération du récapitulatif avec les #1, #2... et les couleurs demandées
+        function renderPhrasesReview() {
+            const container = document.getElementById('phrases-review-list');
+            container.innerHTML = '';
+
+            phraseResults.forEach((res, idx) => {
+                let htmlContent = '';
+                const target = res.target;
+                const typed = res.typed;
+
+                for (let i = 0; i < target.length; i++) {
+                    let char = target[i] === ' ' ? '␣' : target[i];
+                    if (i < typed.length) {
+                        if (typed[i] === target[i]) {
+                            htmlContent += `<span class="rc-correct">${char}</span>`;
+                        } else {
+                            htmlContent += `<span class="rc-incorrect" title="Erreur">${char}</span>`;
+                        }
+                    } else {
+                        // Manqué par manque de temps
+                        htmlContent += `<span class="rc-missed" title="Non fait (temps écoulé)">${char}</span>`;
+                    }
+                }
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'phrase-review-item';
+                itemDiv.innerHTML = `<span class="phrase-id">#${idx + 1}</span>${htmlContent}`;
+                container.appendChild(itemDiv);
+            });
         }
 
         function renderWpmChart(wpms) {
@@ -987,6 +1078,19 @@
                 container.appendChild(wrapper);
             });
         }
+
+        // Fonction pour télécharger en PDF
+        document.getElementById('pdf-btn').addEventListener('click', () => {
+            const element = document.getElementById('pdf-content');
+            const opt = {
+                margin:       10,
+                filename:     'speedkeys-resultats.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().from(element).set(opt).save();
+        });
 
         document.getElementById('restart-btn').addEventListener('click', () => {
             resultsScreen.style.display = 'none';
