@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SpeedKeys - Test de Saisie Professionnel</title>
-    <!-- Inclusion de html2pdf pour l'exportation en PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -488,6 +486,30 @@
             color: var(--text-muted);
             font-style: italic;
         }
+
+        /* CONFIGURATION SPÉCIFIQUE POUR L'IMPRESSION EN PDF */
+        @media print {
+            body {
+                background: #1e293b !important;
+                color: #f8fafc !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 0;
+            }
+            .container {
+                border: none;
+                box-shadow: none;
+                padding: 10px;
+                max-width: 100%;
+            }
+            header, #pdf-btn, #restart-btn {
+                display: none !important;
+            }
+            .phrases-review-list {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -628,7 +650,7 @@
             </div>
 
             <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <button id="pdf-btn" class="btn-secondary" style="flex: 1;">📥 Sauvegarder en PDF</button>
+                <button id="pdf-btn" class="btn-secondary" style="flex: 1;">📥 Enregistrer en PDF</button>
                 <button id="restart-btn" class="btn-primary" style="flex: 1; margin-top: 0;">Recommencer un Test</button>
             </div>
         </div>
@@ -979,7 +1001,6 @@
             testScreen.style.display = 'none';
             resultsScreen.style.display = 'flex';
 
-            // Affichage dynamique du mode / langage
             let modeTextLabel = "Textes Standard";
             if (currentMode === 'dev') {
                 modeTextLabel = `Code (${currentDevLang.toUpperCase()})`;
@@ -1078,45 +1099,9 @@
             });
         }
 
-        // --- EXPORT PDF CORRIGÉ ET ISOLÉ ---
+        // --- EXPORT PDF NATIF (Via la fenêtre d'impression du navigateur) ---
         document.getElementById('pdf-btn').addEventListener('click', () => {
-            const pdfContainer = document.createElement('div');
-            pdfContainer.style.background = '#1e293b';
-            pdfContainer.style.color = '#f8fafc';
-            pdfContainer.style.padding = '30px';
-            pdfContainer.style.fontFamily = "'Segoe UI', system-ui, sans-serif";
-            pdfContainer.style.width = '800px';
-
-            let modeTextLabel = currentMode === 'dev' ? `Code (${currentDevLang.toUpperCase()})` : "Textes Standard";
-
-            const titleHTML = `<h1 style="color: #38bdf8; margin-bottom: 10px; font-size: 24px;">⚡ SpeedKeys - Rapport de Résultats</h1>` +
-                              `<p style="color: #94a3b8; margin-bottom: 20px; font-size: 14px;">Mode : ${modeTextLabel}</p>`;
-            
-            const gridHTML = document.querySelector('.results-grid').outerHTML;
-            const reviewHTML = document.querySelector('.diagram-section:nth-of-type(1)').outerHTML;
-            const statsHTML = document.querySelector('.diagram-section:nth-of-type(4)').outerHTML;
-
-            pdfContainer.innerHTML = titleHTML + gridHTML + '<div style="margin: 20px 0;">' + reviewHTML + '</div>' + statsHTML;
-
-            const reviewList = pdfContainer.querySelector('.phrases-review-list');
-            if (reviewList) {
-                reviewList.style.maxHeight = 'none';
-                reviewList.style.overflow = 'visible';
-            }
-
-            document.body.appendChild(pdfContainer);
-
-            const opt = {
-                margin:       10,
-                filename:     `speedkeys-${currentMode === 'dev' ? currentDevLang : 'text'}-resultats.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            html2pdf().from(pdfContainer).set(opt).save().then(() => {
-                document.body.removeChild(pdfContainer);
-            });
+            window.print();
         });
 
         document.getElementById('restart-btn').addEventListener('click', () => {
