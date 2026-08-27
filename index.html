@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SpeedKeys - Test de Saisie Professionnel</title>
+    <!-- Bibliothèque jsPDF officielle pour un téléchargement direct en PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -486,30 +488,6 @@
             color: var(--text-muted);
             font-style: italic;
         }
-
-        /* CONFIGURATION SPÉCIFIQUE POUR L'IMPRESSION EN PDF */
-        @media print {
-            body {
-                background: #1e293b !important;
-                color: #f8fafc !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-                padding: 0;
-            }
-            .container {
-                border: none;
-                box-shadow: none;
-                padding: 10px;
-                max-width: 100%;
-            }
-            header, #pdf-btn, #restart-btn {
-                display: none !important;
-            }
-            .phrases-review-list {
-                max-height: none !important;
-                overflow: visible !important;
-            }
-        }
     </style>
 </head>
 <body>
@@ -650,7 +628,7 @@
             </div>
 
             <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <button id="pdf-btn" class="btn-secondary" style="flex: 1;">📥 Enregistrer en PDF</button>
+                <button id="pdf-btn" class="btn-secondary" style="flex: 1;">📥 Télécharger en PDF</button>
                 <button id="restart-btn" class="btn-primary" style="flex: 1; margin-top: 0;">Recommencer un Test</button>
             </div>
         </div>
@@ -1099,9 +1077,60 @@
             });
         }
 
-        // --- EXPORT PDF NATIF (Via la fenêtre d'impression du navigateur) ---
+        // --- TÉLÉCHARGEMENT DIRECT EN PDF AVEC JSPDFF ---
         document.getElementById('pdf-btn').addEventListener('click', () => {
-            window.print();
+            const { jsPDF } = window.jspdf;
+            const doc = jsPDF();
+
+            const avgWpm = document.getElementById('res-wpm').textContent;
+            const avgAcc = document.getElementById('res-acc').textContent;
+            const cps = document.getElementById('res-cps').textContent;
+            const totalTime = document.getElementById('stat-total-time').textContent;
+            const errors = document.getElementById('stat-errors').textContent;
+            const peakWpm = document.getElementById('stat-peak-wpm').textContent;
+            const consistency = document.getElementById('stat-consistency').textContent;
+
+            // En-tête du PDF
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(20);
+            doc.setTextColor(14, 165, 233);
+            doc.text("SpeedKeys - Rapport de Test", 20, 20);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Généré le : ${new Date().toLocaleDateString()} à ${new Date().toLocaleTimeString()}`, 20, 28);
+
+            doc.setLineWidth(0.5);
+            doc.setStrokeColor(200, 200, 200);
+            doc.line(20, 32, 190, 32);
+
+            // Corps du document
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(14);
+            doc.setTextColor(30, 41, 59);
+            doc.text("Résultats Globaux", 20, 45);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(11);
+            let startY = 55;
+            
+            const stats = [
+                `Vitesse moyenne : ${avgWpm}`,
+                `Précision globale : ${avgAcc}`,
+                `Vitesse (Caractères/sec) : ${cps}`,
+                `Vitesse maximale : ${peakWpm}`,
+                `Temps total : ${totalTime}`,
+                `Erreurs totales : ${errors}`,
+                `Indice de régularité : ${consistency}`
+            ];
+
+            stats.forEach((stat, index) => {
+                doc.text(`• ${stat}`, 25, startY + (index * 8));
+            });
+
+            // Déclenche le téléchargement direct du fichier PDF
+            doc.save("speedkeys-rapport.pdf");
         });
 
         document.getElementById('restart-btn').addEventListener('click', () => {
