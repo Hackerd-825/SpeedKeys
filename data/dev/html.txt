@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Mon Site Web</title>
+</head>
+<body>
+<h1>Bonjour le monde</h1>
+<p>Ceci est un paragraphe de test.</p>
+<a href="https://example.com">Lien externe</a>
+<img src="image.jpg" alt="Description de l'image">
+<ul>
+<li>Premier élément</li>
+<li>Deuxième élément</li>
+<li>Troisième élément</li>
+</ul>
+<ol>
+<li>Étape un</li>
+<li>Étape deux</li>
+</ol>
+<table>
+<tr>
+<th>Nom</th>
+<th>Âge</th>
+</tr>
+<tr>
+<td>Alice</td>
+<td>25</td>
+</tr>
+</table>
+<form action="/submit" method="POST">
+<label for="name">Nom :</label>
+<input type="text" id="name" name="name">
+<button type="submit">Envoyer</button>
+</form>
+<div>
+<span>Contenu en ligne</span>
+</div>
+<section>
+<h2>Section Titre</h2>
+<p>Texte descriptif de la section.</p>
+</section>
+<header>
+<nav>
+<a href="#accueil">Accueil</a>
+<a href="#contact">Contact</a>
+</nav>
+</header>
+<footer>
+<p>&copy; 2026 Mon Site</p>
+</footer>
+<input type="email" placeholder="Entrez votre email">
+<input type="password" placeholder="Mot de passe">
+<input type="checkbox" id="check">
+<label for="check">Se souvenir de moi</label>
+<input type="radio" name="choix" value="1">
+<textarea rows="4" cols="50">Votre message...</textarea>
+<select>
+<option value="fr">Français</option>
+<option value="en">Anglais</option>
+</select>
+<video controls>
+<source src="video.mp4" type="video/mp4">
+</video>
+<audio controls>
+<source src="audio.mp3" type="audio/mpeg">
+</audio>
+<iframe src="https://example.com" width="600" height="400"></iframe>
+<strong>Texte en gras</strong>
+<em>Texte en italique</em>
+<u>Texte souligné</u>
+<s>Texte barré</sup>
+<code>console.log("code");</code>
+<mark>Texte surligné</mark>
+<small>Texte plus petit</small>
+<q>Citation courte</q>
+<blockquote>Citation longue sur plusieurs lignes.</blockquote>
+<address>123 Rue de Paris, France</address>
+<hr>
+<br>
+<details>
+<summary>Plus d'informations</summary>
+<p>Détails cachés révélés au clic.</p>
+</details>
+<progress value="70" max="100"></progress>
+<meter value="0.6">60%</meter>
+<header>Entête principal</header>
+<main>Contenu principal de la page</main>
+<aside>Barre latérale informative</aside>
+<article>Article de blog indépendant</article>
+<figure>
+<img src="schema.png" alt="Schéma explicatif">
+<figcaption>Figure 1: Schéma technique</figcaption>
+</figure>
+<data value="12345">Produit A</data>
+<time datetime="2026-08-27">27 août 2026</time>
+<abbr title="HyperText Markup Language">HTML</abbr>
+<bdo dir="rtl">Texte inversé de droite à gauche</bdo>
+<bdi>Isolation de texte dynamique</bdi>
+<ruby>
+漢字 <rt>kanji</rt>
+</ruby>
+<canvas id="monCanvas" width="200" height="100"></canvas>
+<svg width="100" height="100">
+<circle cx="50" cy="50" r="40" fill="blue" />
+</svg>
+<embed src="plugin.swf" width="100" height="100">
+<object data="file.pdf" width="300" height="200"></object>
+<portal src="page.html"></portal>
+<dialog open>Boîte de dialogue modale</dialog>
+<slot name="my-text">Slot par défaut</slot>
+<template id="monTemplate">
+<p>Modèle HTML réutilisable</p>
+</template>
+<link rel="stylesheet" href="style.css">
+<script src="script.js"></script>
+<style>body { background: #f0f0f0; }</style>

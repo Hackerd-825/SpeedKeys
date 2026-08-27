@@ -8,3 +8,93 @@ for i in range(5): print(i)
 def carre(n): return n * n
 liste = [1, 2, 3, 4, 5]
 if x > 0: print("Positif")
+a = 15
+b = 3
+print(a * b)
+print(a / b)
+is_active = True
+if is_active: print("Actif")
+texte = "Python"
+print(len(texte))
+fruits = ["pomme", "banane", "orange"]
+for f in fruits: print(f)
+def addition(a, b): return a + b
+age = 16
+if age >= 18: print("Majeur")
+else: print("Mineur")
+compteur = 0
+while compteur < 3: compteur += 1
+notes = [12, 15, 10, 18]
+print(max(notes))
+print(min(notes))
+prenom = "Alice"
+ville = "Paris"
+print(prenom + " habite a " + ville)
+carre_dix = [i * i for i in range(10)]
+mon_dict = {"nom": "Paul", "age": 25}
+print(mon_dict["nom"])
+def est_pair(n): return n % 2 == 0
+chiffres = (1, 2, 3, 4)
+chaine = "Apprendre le code"
+print(chaine.upper())
+print(chaine.lower())
+texte_nettoye = "  bonjour  ".strip()
+dossier = "C:/Users/Admin/Projets"
+import math
+print(math.sqrt(16))
+import random
+print(random.randint(1, 10))
+valeur = None
+if valeur is None: print("Vide")
+ma_liste = [10, 20, 30]
+ma_liste.append(40)
+ma_liste.pop()
+langage = "Python"
+version = 3.11
+print(f"{langage} version {version}")
+Notes_eleves = {"Maths": 14, "Physique": 16}
+caracteres = list("Bonjour")
+alphabet = "abcdefghijklmnopqrstuvwxyz"
+print(alphabet[0])
+print(alphabet[-1])
+carre_nombre = lambda x: x ** 2
+nombres_pairs = [n for n in range(20) if n % 2 == 0]
+double = lambda x: x * 2
+texte_modifie = "Bonjour le monde".replace("monde", "python")
+mots = "pomme,banane,cerise".split(",")
+fusion = "-".join(["a", "b", "c"])
+dix_premiers = list(range(10))
+carre_2 = 2 ** 3
+dix_div_deux = 10 // 2
+reste = 10 % 3
+ma_chaine = "12345"
+mon_nombre = int(ma_chaine)
+autre_chaine = str(mon_nombre)
+def saluer(nom="Invite"): return f"Salut {nom}"
+elements = [1, 2, 3, 2, 1]
+print(elements.count(2))
+texte_verif = "Python 3"
+print(texte_verif.isalnum())
+matrice = [[1, 2], [3, 4]]
+print(matrice[0][1])
+utilisateur = {"id": 1, "actif": True}
+utilisateur.update({"role": "admin"})
+cles = utilisateur.keys()
+valeurs = utilisateur.values()
+d1 = {"a": 1}
+d2 = {"b": 2}
+fusion_dict = {**d1, **d2}
+ensemble = {1, 2, 2, 3, 3, 4}
+ensemble.add(5)
+ensemble.remove(1)
+base_donnees = ["user1", "user2", "user3"]
+print("user2" in base_donnees)
+compteur_ligne = 0
+for _ in range(5): compteur_ligne += 1
+message_erreur = "Erreur 404"
+print(message_erreur.startswith("Erreur"))
+print(message_erreur.endswith("404"))
+texte_multi = "Ligne un\nLigne deux"
+flux = range(1, 6)
+ resultat = sum(flux)
+print(resultat)

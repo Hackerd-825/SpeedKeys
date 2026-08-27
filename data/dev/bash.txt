@@ -1,0 +1,100 @@
+#!/bin/bash
+echo "Hello, World!"
+x=5
+y=10
+echo $((x + y))
+read -p "Entrez votre nom : " name
+echo "Bonjour $name"
+for i in {1..5}; do echo $i; done
+carre() { echo $(( $1 * $1 )); }
+liste=("pomme" "banane" "orange")
+if [ $x -gt 0 ]; then echo "Positif"; fi
+a=15
+b=3
+echo $((a * b))
+echo $((a / b))
+is_active=true
+if [ "$is_active" = true ]; then echo "Actif"; fi
+texte="Bash"
+echo ${#texte}
+for f in "${liste[@]}"; do echo $f; done
+addition() { echo $(( $1 + $2 )); }
+age=16
+if [ $age -ge 18 ]; then echo "Majeur"; else echo "Mineur"; fi
+compteur=0
+while [ $compteur -lt 3 ]; do compteur=$((compteur + 1)); done
+notes=(12 15 10 18)
+echo "Notes chargees"
+prenom="Paul"
+ville="Paris"
+echo "$prenom habite a $ville"
+carre_dix=()
+for i in {0..9}; do carre_dix+=($((i * i))); done
+declare -A mon_dict
+mon_dict=( ["nom"]="Paul" ["age"]=25 )
+echo "${mon_dict[nom]}"
+est_pair() { [ $(( $1 % 2 )) -eq 0 ] && echo "Oui" || echo "Non"; }
+chiffres=(1 2 3 4)
+chaine="Apprendre le code"
+echo "${chaine^^}"
+echo "${chaine,,}"
+texte_nettoye=$(echo "  bonjour  " | xargs)
+dossier="/home/user/projets"
+echo $((16**1/2))
+echo $((RANDOM % 10 + 1))
+valeur=""
+if [ -z "$valeur" ]; then echo "Vide"; fi
+ma_liste=(10 20 30)
+ma_liste+=(40)
+unset 'ma_liste[-1]'
+langage="Bash"
+version="5.2"
+echo "$langage version $version"
+caracteres=($(echo "Bonjour" | grep -o .))
+alphabet="abcdefghijklmnopqrstuvwxyz"
+echo "${alphabet:0:1}"
+echo "${alphabet: -1}"
+nombres_pairs=()
+for i in {0..19}; do [ $((i % 2)) -eq 0 ] && nombres_pairs+=($i); done
+double() { echo $(( $1 * 2 )); }
+texte_modifie=${chaine//le/du}
+mots=(${mots//,/ })
+fusion=$(IFS="-"; echo "${chiffres[*]}")
+dix_premiers=({0..9})
+carre_2=$((2 ** 3))
+dix_div_deux=$((10 / 2))
+reste=$((10 % 3))
+ma_chaine="12345"
+mon_nombre=$((ma_chaine))
+autre_chaine="$mon_nombre"
+saluer() { local nom=${1:-"Invite"}; echo "Salut $nom"; }
+elements=(1 2 3 2 1)
+count=0; for v in "${elements[@]}"; do [ $v -eq 2 ] && ((count++)); done; echo $count
+texte_verif="Bash5"
+[[ "$texte_verif" =~ ^[a-zA-Z0-9]+$ ]] && echo "Valide"
+matrice=( "1 2" "3 4" )
+echo "${matrice[0]}"
+declare -A utilisateur
+utilisateur=( ["id"]=1 ["actif"]="true" )
+utilisateur["role"]="admin"
+echo "${!utilisateur[*]}"
+echo "${utilisateur[*]}"
+ensemble=(1 2 3 4)
+ensemble+=(5)
+unset 'ensemble[0]'
+base_de_donnees=("user1" "user2" "user3")
+[[ " ${base_de_donnees[*]} " =~ " user2 " ]] && echo "Trouve"
+compteur_ligne=0
+for i in {1..5}; do ((compteur_ligne++)); done
+message_erreur="Erreur 404"
+[[ "$message_erreur" == Erreur* ]] && echo "Commence par Erreur"
+[[ "$message_erreur" == *404 ]] && echo "Finit par 404"
+texte_multi="Ligne un\nLigne deux"
+flux=(1 2 3 4 5)
+resultat=0; for v in "${flux[@]}"; do resultat=$((resultat + v)); done; echo $resultat
+echo "Ligne 95"
+echo "Ligne 96"
+echo "Ligne 97"
+echo "Ligne 98"
+echo "Ligne 99"
+echo "Ligne 100"

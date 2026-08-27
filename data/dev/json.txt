@@ -1,0 +1,44 @@
+{
+  "slogan": "Bienvenue sur SpeedKeys",
+  "version": 1.0,
+  "actif": true,
+  "utilisateurs": [
+    {
+      "id": 1,
+      "nom": "Alice",
+      "roles": ["admin", "moderateur"]
+    },
+    {
+      "id": 2,
+      "nom": "Bob",
+      "roles": ["utilisateur"]
+    }
+  ],
+  "configuration": {
+    "theme": "sombre",
+    "sons": false,
+    "delai": 30
+  },
+  "scores": {
+    "python": 85,
+    "javascript": 90,
+    "html": 95
+  },
+  "metadonnees": {
+    "auteur": "Hackerd-825",
+    "licence": "MIT",
+    "publique": true
+  },
+  "commentaires": null,
+  "tags": ["code", "clavardage", "vitesse"],
+  "stats": {
+    "total_lignes": 100,
+    "vitesse_moyenne": 75.5
+  },
+  "ligne_95": "Valeur test 95",
+  "ligne_96": "Valeur test 96",
+  "ligne_97": "Valeur test 97",
+  "ligne_98": "Valeur test 98",
+  "ligne_99": "Valeur test 99",
+  "ligne_100": "Valeur test 100"
+}

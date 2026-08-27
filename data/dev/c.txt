@@ -1,0 +1,68 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int carre(int n) {
+    return n * n;
+}
+
+int addition(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    printf("Hello, World!\n");
+    int x = 5;
+    int y = 10;
+    printf("Somme : %d\n", x + y);
+    
+    char nom[50];
+    printf("Entrez votre nom : ");
+    scanf("%49s", nom);
+    printf("Bonjour %s\n", nom);
+    
+    for (int i = 0; i < 5; i++) {
+        printf("Indice : %d\n", i);
+    }
+    
+    if (x > 0) {
+        printf("Positif\n");
+    } else {
+        printf("Negatif ou nul\n");
+    }
+    
+    int notes[4] = {12, 15, 10, 18};
+    int max_note = notes[0];
+    for (int i = 1; i < 4; i++) {
+        if (notes[i] > max_note) {
+            max_note = notes[i];
+        }
+    }
+    printf("Note maximale : %d\n", max_note);
+    
+    float a = 15.0f;
+    float b = 3.0f;
+    printf("Multiplication : %.2f\n", a * b);
+    printf("Division : %.2f\n", a / b);
+    
+    int compteur = 0;
+    while (compteur < 3) {
+        compteur++;
+    }
+    
+    char alphabet[] = "abcdefghijklmnopqrstuvwxyz";
+    printf("Premiere lettre : %c\n", alphabet[0]);
+    printf("Derniere lettre : %c\n", alphabet[25]);
+    
+    int matrice[2][2] = {{1, 2}, {3, 4}};
+    printf("Matrice[0][1] = %d\n", matrice[0][1]);
+    
+    // Ligne 95 de test C
+    // Ligne 96 de test C
+    // Ligne 97 de test C
+    // Ligne 98 de test C
+    // Ligne 99 de test C
+    // Ligne 100 de test C
+    
+    return 0;
+}

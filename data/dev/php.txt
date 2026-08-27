@@ -1,0 +1,99 @@
+<?php
+echo "Hello, World!";
+$x = 5;
+$y = 10;
+echo $x + $y;
+$name = readline("Entrez votre nom : ");
+echo "Bonjour " . $name;
+for ($i = 0; $i < 5; $i++) { echo $i; }
+$carre = function($n) { return $n * $n; };
+$liste = [1, 2, 3, 4, 5];
+if ($x > 0) { echo "Positif"; }
+$a = 15;
+$b = 3;
+echo $a * $b;
+echo $a / $b;
+$isActive = true;
+if ($isActive) { echo "Actif"; }
+$texte = "PHP";
+echo strlen($texte);
+$fruits = ["pomme", "banane", "orange"];
+foreach ($fruits as $f) { echo $f; }
+$addition = function($a, $b) { return $a + $b; };
+$age = 16;
+if ($age >= 18) { echo "Majeur"; } else { echo "Mineur"; }
+$compteur = 0;
+while ($compteur < 3) { $compteur++; }
+$notes = [12, 15, 10, 18];
+echo max($notes);
+echo min($notes);
+$prenom = "Paul";
+$ville = "Paris";
+echo $prenom . " habite a " . $ville;
+$carreDix = array_map(function($i) { return $i * $i; }, range(0, 9));
+$monDict = ["nom" => "Paul", "age" => 25];
+echo $monDict["nom"];
+$estPair = function($n) { return $n % 2 === 0; };
+$chiffres = [1, 2, 3, 4];
+$chaine = "Apprendre le code";
+echo strtoupper($chaine);
+echo strtolower($chaine);
+$texteNettoye = trim("  bonjour  ");
+$dossier = "C:/Users/Admin/Projets";
+echo sqrt(16);
+echo rand(1, 10);
+$valeur = null;
+if (is_null($valeur)) { echo "Vide"; }
+$maListe = [10, 20, 30];
+array_push($maListe, 40);
+array_pop($maListe);
+$langage = "PHP";
+$version = 8.3;
+echo "{$langage} version {$version}";
+$notesEleves = ["Maths" => 14, "Physique" => 16];
+$caracteres = str_split("Bonjour");
+$alphabet = "abcdefghijklmnopqrstuvwxyz";
+echo $alphabet[0];
+echo $alphabet[strlen($alphabet) - 1];
+$carreNombre = fn($x) => $x ** 2;
+$nombresPairs = array_filter(range(0, 19), fn($n) => $n % 2 === 0);
+$double = fn($x) => $x * 2;
+$texteModifie = str_replace("monde", "php", "Bonjour le monde");
+$mots = explode(",", "pomme,banane,cerise");
+$fusion = implode("-", ["a", "b", "c"]);
+$dixPremiers = range(0, 9);
+$carre2 = 2 ** 3;
+$dixDivDeux = intdiv(10, 2);
+$reste = 10 % 3;
+$maChaine = "12345";
+$monNombre = intval($maChaine);
+$autreChaine = strval($monNombre);
+$saluer = function($nom = "Invite") { return "Salut {$nom}"; };
+$elements = [1, 2, 3, 2, 1];
+echo count(array_keys($elements, 2));
+$texteVerif = "PHP8";
+echo ctype_alnum($texteVerif);
+$matrice = [[1, 2], [3, 4]];
+echo $matrice[0][1];
+$utilisateur = ["id" => 1, "actif" => true];
+$utilisateur = array_merge($utilisateur, ["role" => "admin"]);
+$cles = array_keys($utilisateur);
+$valeurs = array_values($utilisateur);
+$d1 = ["a" => 1];
+$d2 = ["b" => 2];
+$fusionDict = array_merge($d1, $d2);
+$ensemble = [1, 2, 2, 3, 3, 4];
+$ensemble = array_unique($ensemble);
+array_push($ensemble, 5);
+unset($ensemble[0]);
+$baseDeDonnees = ["user1", "user2", "user3"];
+echo in_array("user2", $baseDeDonnees) ? "Trouve" : "Absent";
+$compteurLigne = 0;
+for ($i = 0; $i < 5; $i++) { $compteurLigne++; }
+$messageErreur = "Erreur 404";
+echo str_starts_with($messageErreur, "Erreur") ? "Oui" : "Non";
+echo str_ends_with($messageErreur, "404") ? "Oui" : "Non";
+$texteMulti = "Ligne un\nLigne deux";
+$flux = [1, 2, 3, 4, 5];
+$resultat = array_sum($flux);
+echo $resultat;

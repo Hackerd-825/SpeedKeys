@@ -1,0 +1,32 @@
+# Bienvenue sur SpeedKeys
+Ceci est un fichier de test au format Markdown.
+
+## Fonctionnalités principales
+* Entraînement au clavier rapide
+* Support multi-langages
+* Interface moderne et épurée
+
+### Commandes utiles
+1. Cloner le dépôt GitHub
+2. Installer les dépendances
+3. Lancer l'application web
+
+> "Coder, c'est comme écrire, mais pour les machines."
+
+**Auteur :** Hackerd-825  
+*Statut du projet :* En cours de développement
+
+| Langage | Fichier | Statut |
+| :--- | :--- | :--- |
+| Python | python.txt | Prêt |
+| JavaScript | javascript.txt | Prêt |
+
+`console.log("Test Markdown");`
+
+---
+* Ligne 95 : Section additionnelle
+* Ligne 96 : Section additionnelle
+* Ligne 97 : Section additionnelle
+* Ligne 98 : Section additionnelle
+* Ligne 99 : Section additionnelle
+* Ligne 100 : Fin du document Markdown

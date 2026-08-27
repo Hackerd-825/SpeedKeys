@@ -1,0 +1,91 @@
+@echo off
+cls
+title Mon Script Batch
+echo Hello, World!
+set /p nom=Entrez votre nom : 
+echo Bonjour %nom%
+set x=5
+set y=10
+set /a resultat=%x% + %y%
+echo Le resultat est %resultat%
+if %x% gtr 0 echo Positif
+goto suite
+:suite
+echo Suite du script...
+for %%i in (1 2 3 4 5) do echo %%i
+set var=texte
+echo %var%
+cd C:\
+dir
+mkdir mon_dossier
+rmdir mon_dossier
+copy fichier.txt copie.txt
+del copie.txt
+ren fichier.txt nouveau.txt
+type texte.txt
+pause
+exit
+set a=15
+set b=3
+set /a mult=%a% * %b%
+set /a div=%a% / %b%
+set actif=true
+if defined actif echo Variable definie
+echo %DATE%
+echo %TIME%
+color 0A
+mode con cols=80 lines=25
+ping 127.0.0.1 -n 2 > nul
+tasklist
+taskkill /f /im notepad.exe
+ipconfig
+getmac
+systeminfo
+netstat -an
+cls
+echo 1. Option Un
+echo 2. Option Deux
+choice /c 12 /m "Faites votre choix"
+if errorlevel 2 echo Choix Deux
+if errorlevel 1 echo Choix Un
+set /a carre=5 * 5
+set chaine=Bonjour le monde
+echo %chaine:monde=batch%
+set local enabledelayedexpansion
+for /L %%i in (1,1,5) do (
+    set /a carre=%%i * %%i
+    echo Carre de %%i : !carre!
+)
+if exist config.txt (
+    echo Fichier trouve
+) else (
+    echo Fichier introuvable
+)
+call :ma_fonction
+goto fin
+:ma_fonction
+echo Ceci est une fonction interne
+exit /b
+:fin
+echo Fin du script.
+REM Ceci est un commentaire
+:: Ceci est un autre commentaire
+set dossier=C:\Users\Admin
+pushd %dossier%
+popd
+attrib +h fichier.txt
+attrib -h fichier.txt
+vol
+ver
+where python
+echo %errorlevel%
+title Chargement...
+timeout /t 3 /nobreak > nul
+cls
+echo Termine !
+echo Ligne 95
+echo Ligne 96
+echo Ligne 97
+echo Ligne 98
+echo Ligne 99
+echo Ligne 100
