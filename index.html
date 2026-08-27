@@ -464,7 +464,7 @@
     <div class="container">
         <header>
             <h1>⚡ SpeedKeys</h1>
-            <div class="badge" id="api-badge">API: api/list.txt</div>
+            <div class="badge" id="api-badge">Source: data/list.txt</div>
         </header>
 
         <!-- SETUP SCREEN -->
@@ -671,8 +671,8 @@
             loadStatus.style.display = 'block';
             startBtn.style.display = 'none';
             try {
-                const response = await fetch('api/dev/list.json');
-                if (!response.ok) throw new Error("Fichier api/dev/list.json introuvable");
+                const response = await fetch('data/dev/list.json');
+                if (!response.ok) throw new Error("Fichier data/dev/list.json introuvable");
                 const langs = await response.json();
                 
                 langGrid.innerHTML = '';
@@ -700,13 +700,13 @@
                     throw new Error("La liste des langages est vide dans list.json");
                 }
             } catch (err) {
-                loadStatus.innerHTML = `<span style="color: var(--error);">Erreur : Créez un fichier <b>api/dev/list.json</b> (ex: ["python", "javascript"]).</span>`;
+                loadStatus.innerHTML = `<span style="color: var(--error);">Erreur : Créez un fichier <b>data/dev/list.json</b> (ex: ["python", "javascript"]).</span>`;
             }
         }
 
         async function loadData() {
-            let targetFile = currentMode === 'text' ? 'api/list.txt' : `api/dev/${currentDevLang}.txt`;
-            apiBadge.textContent = `API: ${targetFile}`;
+            let targetFile = currentMode === 'text' ? 'data/list.txt' : `data/dev/${currentDevLang}.txt`;
+            apiBadge.textContent = `Source: ${targetFile}`;
             loadStatus.style.display = 'block';
             startBtn.style.display = 'none';
 
