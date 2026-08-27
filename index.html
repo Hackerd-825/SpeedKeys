@@ -18,7 +18,7 @@
             --error: #f87171;
             --warning: #facc15;
             --border: #334155;
-            --missed: #94a3b8; /* Couleur pour le temps manqué */
+            --missed: #94a3b8;
         }
 
         * {
@@ -85,7 +85,6 @@
             font-weight: 500;
         }
 
-        /* Switch Mode (Textes / Code) */
         .mode-switch-container {
             display: flex;
             background: var(--bg-color);
@@ -210,7 +209,6 @@
             font-weight: 700;
             cursor: pointer;
             transition: background 0.2s;
-            margin-top: 10px;
         }
 
         .btn-secondary:hover {
@@ -388,7 +386,6 @@
             color: var(--text-color);
         }
 
-        /* Style pour l'affichage récapitulatif des phrases (#1, #2...) */
         .phrases-review-list {
             display: flex;
             flex-direction: column;
@@ -401,10 +398,10 @@
         .phrase-review-item {
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid var(--border);
-            padding: 12px;
+            padding: 10px 12px;
             border-radius: 8px;
             font-family: 'Fira Code', monospace;
-            font-size: 1rem;
+            font-size: 0.95rem;
             word-break: break-all;
         }
 
@@ -415,7 +412,6 @@
             font-family: sans-serif;
         }
 
-        /* Styles des caractères du récapitulatif */
         .rc-correct { color: var(--success); }
         .rc-incorrect { color: var(--error); background: rgba(248, 113, 113, 0.2); border-radius: 2px; }
         .rc-missed { color: var(--missed); background: rgba(148, 163, 184, 0.15); border-radius: 2px; }
@@ -445,7 +441,6 @@
             width: 100%;
             background: var(--accent);
             border-radius: 4px 4px 0 0;
-            transition: height 0.5s ease;
         }
 
         .chart-bar-label {
@@ -501,7 +496,7 @@
         <span>Préparez vos doigts...</span>
     </div>
 
-    <div class="container" id="pdf-content">
+    <div class="container">
         <header>
             <h1>⚡ SpeedKeys</h1>
         </header>
@@ -569,7 +564,7 @@
 
         <!-- RESULTS SCREEN -->
         <div id="results-screen">
-            <h2 style="color: var(--success); margin-bottom: 5px;">🎉 Test Terminé avec Succès !</h2>
+            <h2 id="result-main-title" style="color: var(--success); margin-bottom: 5px;">🎉 Test Terminé avec Succès !</h2>
             <p style="color: var(--text-muted); margin-bottom: 20px;">Analyse approfondie de votre session.</p>
 
             <div class="results-grid">
@@ -587,7 +582,6 @@
                 </div>
             </div>
 
-            <!-- Section Récapitulative des phrases (#1, #2...) -->
             <div class="diagram-section">
                 <h2>📝 Récapitulatif par phrase</h2>
                 <div class="phrases-review-list" id="phrases-review-list"></div>
@@ -633,7 +627,7 @@
                 </div>
             </div>
 
-            <div style="display: flex; gap: 10px;">
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
                 <button id="pdf-btn" class="btn-secondary" style="flex: 1;">📥 Sauvegarder en PDF</button>
                 <button id="restart-btn" class="btn-primary" style="flex: 1; margin-top: 0;">Recommencer un Test</button>
             </div>
@@ -985,6 +979,13 @@
             testScreen.style.display = 'none';
             resultsScreen.style.display = 'flex';
 
+            // Affichage dynamique du mode / langage
+            let modeTextLabel = "Textes Standard";
+            if (currentMode === 'dev') {
+                modeTextLabel = `Code (${currentDevLang.toUpperCase()})`;
+            }
+            document.getElementById('result-main-title').textContent = `🎉 Test Terminé avec Succès ! (${modeTextLabel})`;
+
             const totalTimeSec = phraseResults.reduce((acc, curr) => acc + curr.time, 0);
             const avgWpm = Math.round(phraseResults.reduce((acc, curr) => acc + curr.wpm, 0) / phraseResults.length);
             const avgAcc = Math.round(phraseResults.reduce((acc, curr) => acc + curr.accuracy, 0) / phraseResults.length);
@@ -1013,7 +1014,6 @@
             renderAccChart(phraseResults.map(p => p.accuracy));
         }
 
-        // Génération du récapitulatif avec les #1, #2... et les couleurs demandées
         function renderPhrasesReview() {
             const container = document.getElementById('phrases-review-list');
             container.innerHTML = '';
@@ -1029,11 +1029,10 @@
                         if (typed[i] === target[i]) {
                             htmlContent += `<span class="rc-correct">${char}</span>`;
                         } else {
-                            htmlContent += `<span class="rc-incorrect" title="Erreur">${char}</span>`;
+                            htmlContent += `<span class="rc-incorrect">${char}</span>`;
                         }
                     } else {
-                        // Manqué par manque de temps
-                        htmlContent += `<span class="rc-missed" title="Non fait (temps écoulé)">${char}</span>`;
+                        htmlContent += `<span class="rc-missed">${char}</span>`;
                     }
                 }
 
@@ -1079,17 +1078,45 @@
             });
         }
 
-        // Fonction pour télécharger en PDF
+        // --- EXPORT PDF CORRIGÉ ET ISOLÉ ---
         document.getElementById('pdf-btn').addEventListener('click', () => {
-            const element = document.getElementById('pdf-content');
+            const pdfContainer = document.createElement('div');
+            pdfContainer.style.background = '#1e293b';
+            pdfContainer.style.color = '#f8fafc';
+            pdfContainer.style.padding = '30px';
+            pdfContainer.style.fontFamily = "'Segoe UI', system-ui, sans-serif";
+            pdfContainer.style.width = '800px';
+
+            let modeTextLabel = currentMode === 'dev' ? `Code (${currentDevLang.toUpperCase()})` : "Textes Standard";
+
+            const titleHTML = `<h1 style="color: #38bdf8; margin-bottom: 10px; font-size: 24px;">⚡ SpeedKeys - Rapport de Résultats</h1>` +
+                              `<p style="color: #94a3b8; margin-bottom: 20px; font-size: 14px;">Mode : ${modeTextLabel}</p>`;
+            
+            const gridHTML = document.querySelector('.results-grid').outerHTML;
+            const reviewHTML = document.querySelector('.diagram-section:nth-of-type(1)').outerHTML;
+            const statsHTML = document.querySelector('.diagram-section:nth-of-type(4)').outerHTML;
+
+            pdfContainer.innerHTML = titleHTML + gridHTML + '<div style="margin: 20px 0;">' + reviewHTML + '</div>' + statsHTML;
+
+            const reviewList = pdfContainer.querySelector('.phrases-review-list');
+            if (reviewList) {
+                reviewList.style.maxHeight = 'none';
+                reviewList.style.overflow = 'visible';
+            }
+
+            document.body.appendChild(pdfContainer);
+
             const opt = {
                 margin:       10,
-                filename:     'speedkeys-resultats.pdf',
+                filename:     `speedkeys-${currentMode === 'dev' ? currentDevLang : 'text'}-resultats.pdf`,
                 image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true },
+                html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
-            html2pdf().from(element).set(opt).save();
+
+            html2pdf().from(pdfContainer).set(opt).save().then(() => {
+                document.body.removeChild(pdfContainer);
+            });
         });
 
         document.getElementById('restart-btn').addEventListener('click', () => {
