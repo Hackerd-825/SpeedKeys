@@ -703,13 +703,8 @@
                 if (!response.ok) throw new Error(`Impossible de charger ${targetFile}`);
                 const text = await response.text();
                 
-                if (currentMode === 'dev') {
-                    allItems = text.split('---')
-                                  .map(p => p.replace(/[\r\n]+/g, ' ').trim())
-                                  .filter(p => p.length > 0);
-                } else {
-                    allItems = text.split('\n').map(p => p.trim()).filter(p => p.length > 0);
-                }
+                // Lecture ligne par ligne pour les deux modes (plus de séparateur ---)
+                allItems = text.split('\n').map(p => p.trim()).filter(p => p.length > 0);
                 
                 if (allItems.length === 0) throw new Error("Le fichier est vide.");
                 
