@@ -231,7 +231,7 @@
             font-weight: 600;
         }
 
-        /* Fenêtre de texte fixe avec repère vertical centré au pixel près */
+        /* Fenêtre de texte fixe avec repère vertical centré */
         .target-container {
             background: var(--bg-color);
             border: 1px solid var(--border);
@@ -260,12 +260,11 @@
         .target-track {
             position: absolute;
             display: flex;
-            white-space: pre-wrap; /* Permet d'accepter les sauts de ligne */
+            white-space: pre;
             font-size: 1.5rem;
             font-family: 'Fira Code', monospace;
-            transition: transform 0.05s linear;
             left: 50%;
-            transform: translateX(0);
+            will-change: transform;
         }
 
         .target-track span {
@@ -470,7 +469,6 @@
 
         <!-- SETUP SCREEN -->
         <div id="setup-screen">
-            <!-- Boutons de bascule (Textes à gauche, Code à droite) -->
             <div class="form-group">
                 <label>Mode de jeu :</label>
                 <div class="mode-switch-container">
@@ -479,7 +477,6 @@
                 </div>
             </div>
 
-            <!-- Boutons de langages générés automatiquement -->
             <div class="form-group" id="dev-langs-group" style="display: none;">
                 <label>Sélectionnez le langage :</label>
                 <div class="lang-grid" id="lang-grid"></div>
@@ -654,7 +651,6 @@
             }
         });
 
-        // Gestion des boutons de mode (Textes vs Code)
         btnModeText.addEventListener('click', () => {
             currentMode = 'text';
             btnModeText.classList.add('active');
@@ -671,7 +667,6 @@
             loadDevLanguages();
         });
 
-        // Charge les langages dynamiquement depuis api/dev/list.json
         async function loadDevLanguages() {
             loadStatus.style.display = 'block';
             startBtn.style.display = 'none';
@@ -721,10 +716,11 @@
                 const text = await response.text();
                 
                 if (currentMode === 'dev') {
-                    // Sépare les blocs multilignes avec ---
-                    allItems = text.split('---').map(p => p.trim()).filter(p => p.length > 0);
+                    // Sépare les blocs avec --- et remplace tous les sauts de ligne par un espace simple
+                    allItems = text.split('---')
+                                  .map(p => p.replace(/[\r\n]+/g, ' ').trim())
+                                  .filter(p => p.length > 0);
                 } else {
-                    // Sépare les lignes pour les textes standards
                     allItems = text.split('\n').map(p => p.trim()).filter(p => p.length > 0);
                 }
                 
@@ -845,7 +841,7 @@
             inputHidden.focus();
         }
 
-        // Centrage dynamique rigoureux autour de la lettre active
+        // Centrage dynamique rigoureux et stable de la lettre courante sur le repère bleu
         function renderTargetText() {
             const target = currentPhrases[currentIndex];
             let html = '';
@@ -860,21 +856,15 @@
                     className = "current";
                 }
 
-                if (char === '\n') {
-                    html += `<span class="${className}" data-index="${i}">↵\n</span>`;
-                } else {
-                    html += `<span class="${className}" data-index="${i}">${char === ' ' ? '&nbsp;' : char}</span>`;
-                }
+                html += `<span class="${className}" data-index="${i}">${char === ' ' ? '&nbsp;' : char}</span>`;
             }
 
             targetTrack.innerHTML = html;
 
             const currentSpan = targetTrack.querySelector(`span[data-index="${currentTypedString.length}"]`);
             if (currentSpan) {
-                const containerCenter = targetContainer.clientWidth / 2;
-                const spanCenter = currentSpan.offsetLeft + (currentSpan.offsetWidth / 2);
-                const offset = containerCenter - spanCenter;
-                targetTrack.style.transform = `translateX(${offset}px)`;
+                const spanCenterOffset = currentSpan.offsetLeft + (currentSpan.offsetWidth / 2);
+                targetTrack.style.transform = `translateX(-${spanCenterOffset}px)`;
             }
         }
 
