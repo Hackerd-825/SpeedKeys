@@ -91,6 +91,60 @@
             font-weight: 500;
         }
 
+        /* Switch Mode (Textes / Code) */
+        .mode-switch-container {
+            display: flex;
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .mode-switch-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-switch-btn.active {
+            background: var(--accent);
+            color: #0f172a;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* Dynamic Lang Buttons Container */
+        .lang-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .lang-btn {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            color: var(--text-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            text-transform: capitalize;
+        }
+
+        .lang-btn:hover, .lang-btn.active {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.05);
+            color: var(--accent);
+        }
+
         .options-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -177,7 +231,7 @@
             font-weight: 600;
         }
 
-        /* Fenêtre de texte fixe avec repère vertical au milieu exact */
+        /* Fenêtre de texte fixe avec repère vertical centré au pixel près */
         .target-container {
             background: var(--bg-color);
             border: 1px solid var(--border);
@@ -193,28 +247,29 @@
         .target-container::after {
             content: '';
             position: absolute;
-            left: 50%; /* Repère exactement au milieu */
+            left: 50%;
             top: 20px;
             bottom: 20px;
             width: 2px;
-            background: rgba(56, 189, 248, 0.25);
+            background: rgba(56, 189, 248, 0.3);
             transform: translateX(-50%);
             pointer-events: none;
+            z-index: 10;
         }
 
         .target-track {
             position: absolute;
             display: flex;
-            white-space: pre;
-            font-size: 1.7rem;
+            white-space: pre-wrap; /* Permet d'accepter les sauts de ligne */
+            font-size: 1.5rem;
             font-family: 'Fira Code', monospace;
-            transition: transform 0.08s ease-out;
-            left: 50%; /* Point de départ centré */
+            transition: transform 0.05s linear;
+            left: 50%;
+            transform: translateX(0);
         }
 
         .target-track span {
             display: inline-block;
-            transition: color 0.1s;
         }
 
         .target-track span.correct {
@@ -415,28 +470,23 @@
 
         <!-- SETUP SCREEN -->
         <div id="setup-screen">
+            <!-- Boutons de bascule (Textes à gauche, Code à droite) -->
             <div class="form-group">
-                <label>Mode de test :</label>
-                <select id="mode-select">
-                    <option value="standard">Standard (Phrases en français)</option>
-                    <option value="dev">Développeur (Code & Syntaxe)</option>
-                </select>
+                <label>Mode de jeu :</label>
+                <div class="mode-switch-container">
+                    <button class="mode-switch-btn active" id="btn-mode-text" data-mode="text">📄 Textes Standard</button>
+                    <button class="mode-switch-btn" id="btn-mode-dev" data-mode="dev">💻 Code / Dev</button>
+                </div>
             </div>
 
-            <!-- Sélection du langage si mode dev actif -->
-            <div class="form-group" id="dev-lang-group" style="display: none;">
-                <label for="lang-select">Langage de code :</label>
-                <select id="lang-select">
-                    <option value="python">Python</option>
-                    <option value="javascript">JavaScript</option>
-                    <option value="html">HTML / CSS</option>
-                    <option value="php">PHP</option>
-                    <option value="csharp">C# / C++</option>
-                </select>
+            <!-- Boutons de langages générés automatiquement -->
+            <div class="form-group" id="dev-langs-group" style="display: none;">
+                <label>Sélectionnez le langage :</label>
+                <div class="lang-grid" id="lang-grid"></div>
             </div>
 
             <div class="form-group">
-                <label>Nombre de lignes/phrases pour le test :</label>
+                <label>Nombre d'éléments pour le test :</label>
                 <div class="options-grid">
                     <button class="option-btn active" data-count="5">5 tests</button>
                     <button class="option-btn" data-count="10">10 tests</button>
@@ -549,8 +599,8 @@
         let allItems = [];
         let selectedCount = 5;
         let timeLimitSetting = 30;
-        let currentMode = 'standard';
-        let currentLang = 'python';
+        let currentMode = 'text';
+        let currentDevLang = 'python';
         let currentPhrases = [];
         let currentIndex = 0;
         
@@ -574,10 +624,12 @@
         const customCountGroup = document.getElementById('custom-count-group');
         const customCountInput = document.getElementById('custom-count');
         const timeLimitSelect = document.getElementById('time-limit-select');
-        const modeSelect = document.getElementById('mode-select');
-        const devLangGroup = document.getElementById('dev-lang-group');
-        const langSelect = document.getElementById('lang-select');
         const apiBadge = document.getElementById('api-badge');
+
+        const btnModeText = document.getElementById('btn-mode-text');
+        const btnModeDev = document.getElementById('btn-mode-dev');
+        const devLangsGroup = document.getElementById('dev-langs-group');
+        const langGrid = document.getElementById('lang-grid');
         
         const cooldownOverlay = document.getElementById('cooldown-overlay');
         const cooldownNumber = document.getElementById('cooldown-number');
@@ -602,11 +654,63 @@
             }
         });
 
-        async function loadData() {
-            let targetFile = 'api/list.txt';
-            if (currentMode === 'dev') {
-                targetFile = `api/${currentLang}.txt`;
+        // Gestion des boutons de mode (Textes vs Code)
+        btnModeText.addEventListener('click', () => {
+            currentMode = 'text';
+            btnModeText.classList.add('active');
+            btnModeDev.classList.remove('active');
+            devLangsGroup.style.display = 'none';
+            loadData();
+        });
+
+        btnModeDev.addEventListener('click', () => {
+            currentMode = 'dev';
+            btnModeDev.classList.add('active');
+            btnModeText.classList.remove('active');
+            devLangsGroup.style.display = 'flex';
+            loadDevLanguages();
+        });
+
+        // Charge les langages dynamiquement depuis api/dev/list.json
+        async function loadDevLanguages() {
+            loadStatus.style.display = 'block';
+            startBtn.style.display = 'none';
+            try {
+                const response = await fetch('api/dev/list.json');
+                if (!response.ok) throw new Error("Fichier api/dev/list.json introuvable");
+                const langs = await response.json();
+                
+                langGrid.innerHTML = '';
+                langs.forEach((lang, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = `lang-btn ${index === 0 ? 'active' : ''}`;
+                    btn.textContent = lang;
+                    btn.dataset.lang = lang;
+                    
+                    if(index === 0) currentDevLang = lang;
+
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        currentDevLang = lang;
+                        loadData();
+                    });
+
+                    langGrid.appendChild(btn);
+                });
+
+                if (langs.length > 0) {
+                    loadData();
+                } else {
+                    throw new Error("La liste des langages est vide dans list.json");
+                }
+            } catch (err) {
+                loadStatus.innerHTML = `<span style="color: var(--error);">Erreur : Créez un fichier <b>api/dev/list.json</b> (ex: ["python", "javascript"]).</span>`;
             }
+        }
+
+        async function loadData() {
+            let targetFile = currentMode === 'text' ? 'api/list.txt' : `api/dev/${currentDevLang}.txt`;
             apiBadge.textContent = `API: ${targetFile}`;
             loadStatus.style.display = 'block';
             startBtn.style.display = 'none';
@@ -615,7 +719,14 @@
                 const response = await fetch(targetFile);
                 if (!response.ok) throw new Error(`Impossible de charger ${targetFile}`);
                 const text = await response.text();
-                allItems = text.split('\n').map(p => p.trim()).filter(p => p.length > 0);
+                
+                if (currentMode === 'dev') {
+                    // Sépare les blocs multilignes avec ---
+                    allItems = text.split('---').map(p => p.trim()).filter(p => p.length > 0);
+                } else {
+                    // Sépare les lignes pour les textes standards
+                    allItems = text.split('\n').map(p => p.trim()).filter(p => p.length > 0);
+                }
                 
                 if (allItems.length === 0) throw new Error("Le fichier est vide.");
                 
@@ -623,26 +734,11 @@
                 startBtn.style.display = 'block';
                 updateStartButtonText();
             } catch (err) {
-                loadStatus.innerHTML = `<span style="color: var(--error);">Erreur : ${err.message}. Créez le fichier correspondant sur votre dépôt.</span>`;
+                loadStatus.innerHTML = `<span style="color: var(--error);">Erreur : ${err.message}. Vérifiez que le fichier existe.</span>`;
             }
         }
 
         loadData();
-
-        modeSelect.addEventListener('change', (e) => {
-            currentMode = e.target.value;
-            if (currentMode === 'dev') {
-                devLangGroup.style.display = 'flex';
-            } else {
-                devLangGroup.style.display = 'none';
-            }
-            loadData();
-        });
-
-        langSelect.addEventListener('change', (e) => {
-            currentLang = e.target.value;
-            loadData();
-        });
 
         optionBtns.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -749,27 +845,34 @@
             inputHidden.focus();
         }
 
-        // Calage rigoureusement au milieu exact de la boîte
+        // Centrage dynamique rigoureux autour de la lettre active
         function renderTargetText() {
             const target = currentPhrases[currentIndex];
             let html = '';
 
             for (let i = 0; i < target.length; i++) {
                 let className = "pending";
+                let char = target[i];
+
                 if (i < currentTypedString.length) {
                     className = (currentTypedString[i] === target[i]) ? "correct" : "incorrect";
                 } else if (i === currentTypedString.length) {
                     className = "current";
                 }
-                html += `<span class="${className}" data-index="${i}">${target[i] === ' ' ? '&nbsp;' : target[i]}</span>`;
+
+                if (char === '\n') {
+                    html += `<span class="${className}" data-index="${i}">↵\n</span>`;
+                } else {
+                    html += `<span class="${className}" data-index="${i}">${char === ' ' ? '&nbsp;' : char}</span>`;
+                }
             }
 
             targetTrack.innerHTML = html;
 
             const currentSpan = targetTrack.querySelector(`span[data-index="${currentTypedString.length}"]`);
             if (currentSpan) {
-                const spanCenter = currentSpan.offsetLeft + (currentSpan.offsetWidth / 2);
                 const containerCenter = targetContainer.clientWidth / 2;
+                const spanCenter = currentSpan.offsetLeft + (currentSpan.offsetWidth / 2);
                 const offset = containerCenter - spanCenter;
                 targetTrack.style.transform = `translateX(${offset}px)`;
             }
@@ -781,7 +884,7 @@
             }
         });
 
-        inputHidden.addEventListener('input', (e) => {
+        inputHidden.addEventListener('input', () => {
             const typed = inputHidden.value;
             const target = currentPhrases[currentIndex];
 
@@ -799,10 +902,8 @@
             liveWpm.textContent = `${Math.max(0, liveWpmVal)} WPM`;
 
             let correctCount = 0;
-            let errorsInCurrent = 0;
             for(let i = 0; i < typed.length; i++) {
                 if(typed[i] === target[i]) correctCount++;
-                else errorsInCurrent++;
             }
             const accVal = typed.length > 0 ? Math.max(0, Math.round((correctCount / typed.length) * 100)) : 100;
             liveAcc.textContent = `${accVal}% Précision`;

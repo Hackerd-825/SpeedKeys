@@ -1,0 +1,10 @@
+def ma_fonction():
+    print("Bonjour")
+    return True
+---
+for i in range(5):
+    if i % 2 == 0:
+        print(i)
+---
+x = [1, 2, 3]
+y = [n * 2 for n in x]
